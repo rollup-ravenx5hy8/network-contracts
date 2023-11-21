@@ -22,6 +22,7 @@ dataSources:
       language: wasm/assemblyscript
       entities:
         - Stream
+        - StreamPermission
       abis:
         - name: StreamRegistry
           file: ./abis/StreamRegistry.json
@@ -56,10 +57,6 @@ dataSources:
           handler: handleNodeUpdate
         - event: NodeRemoved(indexed address)
           handler: handleNodeRemoved
-        # - event: NodeWhitelistApproved(indexed address)
-        #   handler: handleNodeWhitelisted
-        # - event: NodeWhitelistRejected(indexed address)
-        #   handler: handleNodeUnWhitelisted
       file: ./src/nodeRegistry.ts
   - kind: ethereum/contract
     name: StreamStorageRegistry
@@ -74,7 +71,6 @@ dataSources:
       language: wasm/assemblyscript
       entities:
         - Node
-        # - Stream
       abis:
         - name: StreamStorageRegistry
           file: ./abis/StreamStorageRegistry.json
@@ -97,6 +93,7 @@ dataSources:
       language: wasm/assemblyscript
       entities:
         - Project
+        - ProjectPermission
       abis:
         - name: ProjectRegistryV1
           file: ./abis/ProjectRegistryV1.json
@@ -130,6 +127,7 @@ dataSources:
       apiVersion: 0.0.6
       language: wasm/assemblyscript
       entities:
+        - Project
         - ProjectPurchase
       abis:
         - name: MarketplaceV4
@@ -150,8 +148,11 @@ dataSources:
       apiVersion: 0.0.6
       language: wasm/assemblyscript
       entities:
-        - Stake
-        - Unstake
+        - Project
+        - ProjectStakeByUser
+        - ProjectStakingDayBucket
+        - ProjectPaymentDetails
+        - ProjectSubscription
       abis:
         - name: ProjectStakingV1
           file: ./abis/ProjectStakingV1.json
@@ -196,6 +197,8 @@ dataSources:
       file: ./src/sponsorshipFactory.ts
       entities:
         - Sponsorship
+        - SponsorshipDailyBucket
+        - Network
       abis:
         - name: SponsorshipFactory
           file: ./abis/SponsorshipFactory.json
@@ -217,7 +220,7 @@ dataSources:
       file: ./src/operatorFactory.ts
       entities:
         - Operator
-        - Delegation
+        - Network
       abis:
         - name: OperatorFactory
           file: ./abis/OperatorFactory.json
@@ -240,10 +243,14 @@ templates:
       file: ./src/sponsorship.ts
       entities:
         - Sponsorship
+        - Operator
         - Stake
-        - StakeEvent
+        - StakingEvent
         - SlashingEvent
+        - SponsoringEvent
         - Flag
+        - Vote
+        - SponsorshipDailyBucket
       abis:
         - name: Sponsorship
           file: ./abis/Sponsorship.json
@@ -264,15 +271,8 @@ templates:
             handler: handleFlagUpdate
           - event: OperatorSlashed(indexed address,uint256)
             handler: handleOperatorSlashed
-
-        # - event: StakeAdded(indexed address,uint256,uint256)
-        #   handler: handleStakeAdded
           - event: SponsorshipReceived(indexed address,uint256)
             handler: handleSponsorshipReceived
-        # - event: OperatorJoined(indexed address)
-        #   handler: handleOperatorJoined
-        # - event: OperatorLeft(indexed address,uint256)
-        #   handler: handleOperatorLeft
   - name: Operator
     kind: ethereum/contract
     network: xDai
@@ -285,9 +285,12 @@ templates:
       file: ./src/operator.ts
       entities:
         - Operator
-        - QueueEntry
-        - Delegation
+        - Delegator
         - OperatorDailyBucket
+        - DelegatorDailyBucket
+        - Delegation
+        - QueueEntry
+        - Network
       abis:
         - name: Operator
           file: ./abis/Operator.json
@@ -298,9 +301,6 @@ templates:
             handler: handleUndelegated
           - event: BalanceUpdate(indexed address,uint256,uint256,uint256)
             handler: handleBalanceUpdate
-          # Stake entity is kept up to date by sponsorship.ts via Sponsorship.StakeUpdate
-          # - event: StakeUpdate(indexed address,uint256)
-          #   handler: handleStakeUpdated
           - event: OperatorValueUpdate(uint256,uint256)
             handler: handleOperatorValueUpdate
           - event: Profit(uint256,indexed uint256,indexed uint256)
