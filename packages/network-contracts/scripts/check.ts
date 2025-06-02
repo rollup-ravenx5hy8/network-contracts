@@ -3,7 +3,6 @@
 
 import { Contract } from "@ethersproject/contracts"
 import { JsonRpcProvider } from "@ethersproject/providers"
-import { hexZeroPad } from "@ethersproject/bytes"
 
 import { config } from "@streamr/config"
 import { streamRegistryABI, ENSCacheV2ABI } from "@streamr/network-contracts"
@@ -74,11 +73,8 @@ async function main() {
         log("Checking stream '%s'", STREAM_ID)
         log("  Metadata: %s", await streamRegistry.getStreamMetadata(STREAM_ID))
         if (USER_ID) {
-            // pad to 32 bytes, TODO: below lines should Just Work in the same way (ETH-777)
-            const userIdBytes = hexZeroPad(USER_ID, 32)
-            log("User ID bytes: %s", userIdBytes)
             log("  %s permissions: %o", USER_ID, await streamRegistry.getPermissionsForUser(STREAM_ID, USER_ID).then(formatPermissions))
-            log("  %s permissions: %o", USER_ID, await streamRegistry.getPermissionsForUserId(STREAM_ID, userIdBytes)
+            log("  %s permissions: %o", USER_ID, await streamRegistry.getPermissionsForUserId(STREAM_ID, USER_ID)
                 .then(formatPermissions).catch(() => "error")
             )
         }
