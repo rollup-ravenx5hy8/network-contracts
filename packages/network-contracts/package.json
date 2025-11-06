@@ -80,6 +80,6 @@
     "node-fetch": "2.6.7",
     "solhint": "3.4.1",
     "ts-node": "10.9.2",
-    "web3-providers-http": "1.8.0"
+    "web3-providers-http": "4.2.0"
   }
 }
